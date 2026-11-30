@@ -32,7 +32,7 @@ export class Control {
             `<span class="p-accordion__switch u-text--muted u-align--right">${this.activeText}</span>` : `
             ${
             `<label class="p-accordion__switch u-align--right u-no-margin--bottom p-switch">
-              <input type="checkbox" class="p-switch__input js-${this.id}-switch" ${isChecked ? "checked" : ""}>
+              <input type="checkbox" class="p-switch__input js-${this.id}-switch" aria-label="${this.title}" ${isChecked ? "checked" : ""}>
               <span class="p-switch__slider"></span>
             </label>
             `

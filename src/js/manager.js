@@ -3,6 +3,7 @@ import {
   getContent,
   setGoogleConsentPreferences,
   setupAccordion,
+  disableButtons,
   handleClose,
 } from "./utils.js";
 import { Control } from "./control.js";
@@ -70,6 +71,7 @@ export class Manager {
     this.container
       .querySelector(".js-close")
       .addEventListener("click", () => {
+        disableButtons(this.container);
         handleClose("all", this.destroyComponent)();
       });
     

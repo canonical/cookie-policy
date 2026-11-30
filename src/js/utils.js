@@ -161,6 +161,16 @@ export const setupAccordion = (accordionContainer) => {
 
 
 /**
+ * Disables every button, so a choice can't be changed while it is being saved.
+ * @param {HTMLElement} container - The element that contains the buttons.
+ */
+export const disableButtons = (container) => {
+  container.querySelectorAll("button").forEach((button) => {
+    button.disabled = true;
+  });
+};
+
+/**
  * Handles closing the notification/modal with a specific preference.
  * If available, POSTs the preferences to shared cookie service.
  * @param {string} preference - The cookie preference (e.g., "essential" or "all").

@@ -13,6 +13,10 @@
 
 **Fix** Saved preferences
 - Keeps every selected group when a user accepts more than one, instead of only the last.
+- Prevents another choice in the banner, or after "Accept all" in the modal, while a choice is being saved.
+
+**Fix** Accessibility
+- Names each preference switch after its group for screen readers.
 
 **Fix** Cookie banner container
 - Hides the empty dialog wrapper, which appeared as a small box on the page.

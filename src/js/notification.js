@@ -1,4 +1,5 @@
 import {
+  disableButtons,
   handleClose,
   getContent,
 } from "./utils.js";
@@ -43,12 +44,14 @@ export class Notification {
     this.container
       .querySelector(".js-close-all")
       .addEventListener("click", () => {
+        disableButtons(this.container);
         handleClose("all", this.destroyComponent)();
       });
 
     this.container
       .querySelector(".js-accept-essential")
       .addEventListener("click", () => {
+        disableButtons(this.container);
         handleClose("essential", this.destroyComponent)();
       });
 
