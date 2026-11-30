@@ -1,13 +1,37 @@
 /* stylelint-disable selector-class-pattern */
-$breakpoint-small-banner: 320px;
-
 @mixin cookie-p-modal {
   .cookie-manager-modal {
     pointer-events: auto;
 
+    .p-modal__dialog {
+      margin: 0 auto;
+      max-height: calc(100% - 2 * #{$spv--large});
+      max-width: 758px;
+      overflow: auto;
+      padding-bottom: $spv--large;
+
+      @media (width < $breakpoint-small) {
+        left: 2.5rem;
+        right: 2.5rem;
+      }
+
+      @media (width >= $breakpoint-large) {
+        width: 100%;
+      }
+    }
+
+    .cookie-manager-text + .cookie-manager-text {
+      margin-top: 0;
+    }
+
+    .p-accordion {
+      padding-top: $spv--small;
+    }
+
     .p-accordion__tab {
       align-items: center;
       display: flex;
+      padding-bottom: calc(#{$table-cell-vertical-padding} - 1px);
 
       .p-accordion__switch {
         flex-shrink: 1;
@@ -19,77 +43,154 @@ $breakpoint-small-banner: 320px;
       }
     }
 
-    .p-modal {
-      height: auto;
-      width: auto;
+    .p-accordion__panel p {
+      margin-bottom: $spv--large;
+      padding-top: $spv--small;
+    }
 
-      &__dialog {
-        margin-bottom: 0 !important;
-        max-height: 80vh;
-        overflow: auto;
-        padding-bottom: 0;
-      }
+    /* Overlap the row so the rule doesn't add to its height */
+    .p-rule--muted {
+      margin: -1px 0 0;
+    }
 
-      button {
-        box-sizing: border-box;
+    .cookie-manager-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: $sph--large;
+      justify-content: flex-end;
+
+      @media (width < $breakpoint-small) {
+        align-items: flex-start;
+        flex-direction: column;
       }
+    }
+
+    .cookie-manager-buttons button {
+      box-sizing: border-box;
+      margin: 0;
     }
   }
 
   .cookie-notification-modal {
+    /* Keep content on the 24px gutter, allowing for the dialog's 1px border */
+    $gutter: calc(#{$sph--x-large} - 1px);
+
     align-items: end;
     background: none;
+    padding: 0;
+    pointer-events: none;
+
+    /* Float the banner on large screens only */
+    @media (width >= $breakpoint-large) {
+      padding: $sph--x-large;
+    }
 
     .p-modal__dialog {
       background-color: $colors--theme--background-alt;
       border: 1px solid $colors--theme--border-high-contrast;
+      bottom: 0;
       box-shadow: $box-shadow--deep;
+      left: 0;
+      max-height: 100%;
       max-width: 100%;
-      overflow: hidden;
+      padding: 0 0 calc(2.5rem - 1px);
       pointer-events: auto;
+      right: 0;
       width: 100%;
+
+      @media (width >= $breakpoint-small) {
+        padding-bottom: calc(2.25rem - 1px);
+      }
+
+      @media (width >= $breakpoint-large) {
+        padding-bottom: $spv--large;
+      }
     }
 
     .p-modal__header {
       background-color: $colors--theme--background-alt;
+      padding-top: calc(#{$spv--large} - 1px);
+
+      &::after {
+        background-color: $colors--theme--border-low-contrast;
+        left: $sph--x-large;
+        right: $sph--x-large;
+      }
+    }
+
+    .grid-row {
+      @media (width < $breakpoint-large) {
+        padding-left: $gutter;
+        padding-right: $gutter;
+
+        &::after {
+          left: $gutter;
+          right: $gutter;
+        }
+      }
+    }
+
+    /* Size the columns to their content so the buttons stay on one line */
+    .cookie-notification-content {
+      @media (width >= $breakpoint-large) {
+        display: flex;
+        gap: $sph--x-large;
+        justify-content: space-between;
+      }
+    }
+
+    .cookie-notification-text {
+      grid-column: 1 / -1;
+
+      @media (width >= $breakpoint-large) {
+        flex: 0 1 600px;
+      }
+    }
+
+    .cookie-notification-text p {
+      margin-bottom: 1.625rem;
+
+      @media (width >= $breakpoint-large) {
+        margin-bottom: 0;
+      }
+    }
+
+    .cookie-notification-buttons {
+      align-items: center;
       display: flex;
-      padding-top: 1rem;
-    }
+      flex-wrap: wrap;
+      gap: $sph--large;
+      grid-column: 1 / -1;
 
-    /* Full width on medium and small screens */
-    @media (width < $breakpoint-large) {
-      .p-modal__dialog {
-        bottom: 0;
-        left: 0;
-        max-width: 100%;
-        right: 0;
-        width: 100%;
+      @media (width < $breakpoint-small) {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 1.25rem;
+      }
+
+      @media (width >= $breakpoint-large) {
+        flex: none;
+        padding-right: $sph--large;
+        padding-top: $spv--x-small;
       }
     }
 
-    /* Right-align buttons on large screens */
-    @media (width >= $breakpoint-large) {
-      .cookie-notification-buttons {
-        justify-content: flex-end !important;
-        text-align: right !important;
+    .cookie-notification-buttons button {
+      box-sizing: border-box;
+      margin: 0;
+    }
+
+    .cookie-notification-buttons .p-button--link {
+      padding: 0 0.625rem;
+
+      @media (width < $breakpoint-small) {
+        padding-bottom: 1px;
+        padding-top: 1px;
       }
-    }
 
-    .p-button--link.is-inline {
-      margin-bottom: 1.25rem;
-    }
-
-    /* Add margin-left to is-inline button on medium and large screens */
-    @media (width > $breakpoint-small-banner) {
-      .p-button--link.is-inline {
-        margin-left: 0 !important;
-        margin-right: $sph--large;
+      @media (width >= $breakpoint-large) {
+        margin-right: $sph--small;
       }
-    }
-
-    .p-modal__header::after {
-      background-color: $colors--theme--border-low-contrast;
-      height: 1px;
     }
   }
 }

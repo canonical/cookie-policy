@@ -26,17 +26,16 @@ export class Manager {
             <h2 class="p-modal__title p-heading--4" id="cookie-policy-title">${managerContent.title}</h2>
           </header>
           <div id="cookie-policy-content">
-            <p>${managerContent.body1}</p>
-            <p>${managerContent.body2}</p>
-            ${managerContent.body3 ? `<p>${managerContent.body3}</p>` : ''}
+            <p class="cookie-manager-text u-no-max-width">${managerContent.body1}</p>
+            <p class="cookie-manager-text u-no-max-width">${managerContent.body2}</p>
             <aside class="p-accordion">
               <ul class="p-accordion__list controls">
               </ul>
             </aside>
-            <p class="u-no-margin--bottom u-float-right">
+            <div class="cookie-manager-buttons">
               <button class="p-button--positive js-close" id="cookie-policy-button-accept-all">${managerContent.acceptAll}</button>
               <button class="p-button js-save-preferences">${managerContent.SavePreferences}</button>
-            </p>
+            </div>
           </div>
         </section>
       </div>`;
