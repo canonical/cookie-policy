@@ -34,8 +34,14 @@
       padding-bottom: calc(#{$table-cell-vertical-padding} - 1px);
 
       .p-accordion__switch {
-        flex-shrink: 1;
+        flex-shrink: 0;
         margin-left: auto;
+        white-space: nowrap;
+      }
+
+      /* Remove the label's text offset so the switch is centred in its row */
+      .p-switch {
+        padding-top: 0;
       }
 
       &::before {

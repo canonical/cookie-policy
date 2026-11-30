@@ -34,4 +34,7 @@
 
   /* fix box-sizing that Vanilla sets on html and it doesn't work nested in .cookie-policy */
   box-sizing: border-box;
+
+  /* Hide the empty dialog wrapper, which browsers give padding and a background */
+  padding: 0;
 }
