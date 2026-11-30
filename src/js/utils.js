@@ -1,38 +1,10 @@
 import { content } from "./content.js";
 import { postUpdatedPreferences } from "./api.js";
-
-const DEFAULT_CONSENT = {
-  ad_storage: "denied",
-  ad_user_data: "denied",
-  ad_personalization: "denied",
-  analytics_storage: "denied",
-  functionality_storage: "denied",
-  personalization_storage: "denied",
-  security_storage: "denied",
-};
-
-const ESSENTIAL_PREFERENCES = ["security_storage"];
-
-const PERFORMANCE_PREFERENCES = [
-  "ad_storage",
-  "ad_user_data",
-  "ad_personalization",
-  "analytics_storage",
-];
-
-const FUNCTIONALITY_PREFERENCES = [
-  "functionality_storage",
-  "personalization_storage",
-];
-
-const ALL_PREFERENCES = [
-  "ad_storage",
-  "ad_user_data",
-  "ad_personalization",
-  "analytics_storage",
-  "functionality_storage",
-  "personalization_storage",
-];
+import {
+  DEFAULT_CONSENT,
+  getConsent,
+  parsePreferences,
+} from "./preferences.js";
 
 export const setCookie = (key, value) => {
   const d = new Date();
@@ -120,52 +92,8 @@ export const loadConsentFromCookie = () => {
   cookieValue && setGoogleConsentPreferences(cookieValue);
 };
 
-export const setGoogleConsentFromControls = (controls) => {
-  const checkedControls = controls.filter((control) => control.isChecked());
-
-  let updatedConsent = { ...DEFAULT_CONSENT };
-
-  // We combine the preferences into a single object
-  checkedControls.forEach((item) => {
-    updatedConsent = updateConsentPreferences(updatedConsent, item.id);
-  });
-
-  // Insert the script at the bottom of the head section
-  runConsentScript(updatedConsent);
-};
-
 export const setGoogleConsentPreferences = (selectedPreference) => {
-  let updatedConsent = updateConsentPreferences(
-    DEFAULT_CONSENT,
-    selectedPreference
-  );
-
-  // Insert the script at the bottom of the head section
-  runConsentScript(updatedConsent);
-};
-
-const updateConsentPreferences = (consentObject, selectedPreference) => {
-  let updatedConsent = { ...consentObject };
-
-  ESSENTIAL_PREFERENCES.forEach((item) => {
-    updatedConsent[item] = "granted";
-  });
-
-  if (selectedPreference === "performance") {
-    PERFORMANCE_PREFERENCES.forEach((item) => {
-      updatedConsent[item] = "granted";
-    });
-  } else if (selectedPreference === "functionality") {
-    FUNCTIONALITY_PREFERENCES.forEach((item) => {
-      updatedConsent[item] = "granted";
-    });
-  } else if (selectedPreference === "all") {
-    ALL_PREFERENCES.forEach((item) => {
-      updatedConsent[item] = "granted";
-    });
-  }
-
-  return updatedConsent;
+  runConsentScript(getConsent(selectedPreference));
 };
 
 const runConsentScript = (consentObject) => {
@@ -180,11 +108,7 @@ const pushPageview = () => {
 };
 
 const enabledTracking = (selectedPreference) => {
-  if (selectedPreference == "all" || selectedPreference == "performance") {
-    return true;
-  } else {
-    return false;
-  }
+  return parsePreferences(selectedPreference).includes("performance");
 };
 
     

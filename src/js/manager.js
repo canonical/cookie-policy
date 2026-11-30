@@ -1,13 +1,14 @@
 import {
   setCookie,
   getContent,
-  setGoogleConsentFromControls,
+  setGoogleConsentPreferences,
   setupAccordion,
   handleClose,
 } from "./utils.js";
 import { Control } from "./control.js";
 import { controlsContent } from "./content.js";
 import { postUpdatedPreferences } from "./api.js";
+import { serializePreferences } from "./preferences.js";
 
 export class Manager {
   constructor(container, destroyComponent) {
@@ -87,22 +88,12 @@ export class Manager {
   }
 
   async savePreferences() {
-    const checkedControls = this.controlsStore.filter((control) =>
-      control.isChecked()
+    const preference = serializePreferences(
+      this.controlsStore
+        .filter((control) => control.isChecked())
+        .map((control) => control.getId())
     );
-    // "essential" is the default value for only essential cookies
-    if (this.controlsStore.length - 1 === checkedControls.length) {
-      setCookie("_cookies_accepted=", "all");
-    } else if (checkedControls.length === 0) {
-      setCookie("_cookies_accepted=", "essential");
-    } else {
-      this.controlsStore.forEach((control) => {
-        if (control.isChecked()) {
-          // Note: this overwrites the previous cookie
-          setCookie("_cookies_accepted=", control.getId());
-        }
-      });
-    }
+    setCookie("_cookies_accepted=", preference);
 
     try {
       const data = await postUpdatedPreferences();
@@ -112,6 +103,6 @@ export class Manager {
       console.error("Error saving preferences:", error);
     }
 
-    setGoogleConsentFromControls(this.controlsStore);
+    setGoogleConsentPreferences(preference);
   }
 }

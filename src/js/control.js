@@ -1,4 +1,5 @@
 import { getControlsContent, getCookie } from "./utils.js";
+import { parsePreferences } from "./preferences.js";
 
 export class Control {
   constructor(details, container, language) {
@@ -31,13 +32,7 @@ export class Control {
             `<span class="p-accordion__switch u-text--muted u-align--right">${this.activeText}</span>` : `
             ${
             `<label class="p-accordion__switch u-align--right u-no-margin--bottom p-switch">
-              <input type="checkbox" class="p-switch__input js-${this.id}-switch" ${
-                  (isChecked || !this.enableSwitcher) && 'checked="" '
-                }
-                ${
-                  !this.enableSwitcher && `disabled="disabled"`
-
-                }>            
+              <input type="checkbox" class="p-switch__input js-${this.id}-switch" ${isChecked ? "checked" : ""}>
               <span class="p-switch__slider"></span>
             </label>
             `
@@ -58,15 +53,7 @@ export class Control {
   }
 
   cookieIsTrue() {
-    const cookieValue = getCookie("_cookies_accepted=");
-
-    // If the cookie value matches the control ID, return true
-    if (cookieValue) {
-      if (cookieValue === this.id || cookieValue === "all") {
-        return true;
-      }
-    }
-    return cookieValue && cookieValue === this.id;
+    return parsePreferences(getCookie("_cookies_accepted=")).includes(this.id);
   }
 
   // The check should be false by default
