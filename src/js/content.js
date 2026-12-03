@@ -12,7 +12,7 @@ export const controlsContent = [
       zh: {
         title: '严格必要类',
         description:
-          '此类 cookie 是网站正常运行或提供您所请求相关服务而不可或缺的组成部分。例如：支持您安全登录网站、订阅服务或使用电子账单服务的 cookies。',
+          '此类 cookie 是网站正常运行或提供您所请求相关服务而不可或缺的组成部分。例如：支持您安全登录网站、订阅服务或使用电子账单服务的 cookie。',
         activeText: '默认接受',
       },
       ja: {
@@ -35,7 +35,7 @@ export const controlsContent = [
       zh: {
         title: '功能类',
         description:
-          '此类 cookie 有助于非必需的网站功能，并能够提升您的浏览体验。例如，此类 cookies 可在您再次访问我们的网站时识别您的身份，从而实现个性化内容、以姓名问候或记住您的偏好设置（如语言或地区选择）。',
+          '此类 cookie 有助于非必需的网站功能，并能够提升您的浏览体验。例如，此类 cookie 可在您再次访问我们的网站时识别您的身份，从而实现个性化内容、以姓名问候或记住您的偏好设置（如语言或地区选择）。',
       },
       ja: {
         title: '機能的',
@@ -56,7 +56,7 @@ export const controlsContent = [
       zh: {
         title: '性能类',
         description:
-          '此类 cookies 通过匿名收集和报告信息，帮助我们及第三方服务提供商了解访客在网站上的浏览路径。这有助于我们优化网站性能，例如确保用户能轻松找到所需内容。',
+          '此类 cookie 通过匿名收集和报告信息，帮助我们及第三方服务提供商了解访客在网站上的浏览路径。这有助于我们优化网站性能，例如确保用户能轻松找到所需内容。',
       },
       ja: {
         title: 'パフォーマンス',
@@ -77,7 +77,7 @@ export const controlsContent = [
       zh: {
         title: '广告类',
         description:
-          '此类 cookies 通过追踪您的活动（如访问页面、点击链接、观看视频）支持广告相关功能，使广告和内容更符合您的兴趣。出于类似目的，此类信息也可能会与第三方共享。',
+          '此类 cookie 通过追踪您的活动（如访问页面、点击链接、观看视频）支持广告相关功能，使广告和内容更符合您的兴趣。出于类似目的，此类信息也可能会与第三方共享。',
       },
       ja: {
         title: '広告',
@@ -114,19 +114,19 @@ export const content = {
 
   zh: {
     notification: {
-      title: '我们在网站上使用 cookies 为您提供更佳的在线体验',
+      title: '我们在网站上使用 cookie 为您提供更佳的在线体验',
       body1:
-        '如需了解我们如何使用 cookies 的详细信息，请参阅我们的<a href="https://ubuntu.com/legal/data-privacy?cp=hide#cookies">隐私政策</a>。',
-      body2: '您可以选择接受所有 cookies、拒绝所有非必要 cookies，或管理您的偏好设置。',
+        '如需了解我们如何使用 cookie 的详细信息，请参阅我们的<a href="https://ubuntu.com/legal/data-privacy?cp=hide#cookies">隐私政策</a>。',
+      body2: '您可以选择接受所有 cookie、拒绝所有非必要 cookie，或管理您的偏好设置。',
       buttonManage: '管理偏好设置',
-      buttonAcceptEssential: '仅接受必要 cookies',
-      buttonAcceptAll: '接受所有 cookies',
+      buttonAcceptEssential: '仅接受必要 cookie',
+      buttonAcceptAll: '接受所有 cookie',
     },
     manager: {
       title: '隐私选项',
       body1:
-        '我们的网站使用 cookies 来提升您的用户体验、记住您的偏好、个性化内容和广告、衡量活动效果以及分析网站流量。部分 cookies 会将信息传输给第三方。我们的<a href="https://ubuntu.com/legal/data-privacy?cp=hide#cookies">隐私政策</a>提供了有关 cookie 使用规则以及您如何更新选项的详细信息。',
-      body2: '您可以随时通过管理偏好设置选择拒绝某些类型的 cookies：',
+        '我们的网站使用 cookie 来提升您的用户体验、记住您的偏好、个性化内容和广告、衡量活动效果以及分析网站流量。部分 cookie 会将信息传输给第三方。我们的<a href="https://ubuntu.com/legal/data-privacy?cp=hide#cookies">隐私政策</a>提供了有关 cookie 使用规则以及您如何更新选项的详细信息。',
+      body2: '您可以随时通过管理偏好设置选择拒绝某些类型的 cookie：',
       acceptAll: '接受所有',
       SavePreferences: '保存偏好设置',
     },
