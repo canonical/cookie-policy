@@ -108,8 +108,9 @@
         padding-bottom: calc(2.25rem - 1px);
       }
 
+      /* Match the 16px above the title, allowing for the 1px border */
       @media (width >= $breakpoint-large) {
-        padding-bottom: $spv--large;
+        padding-bottom: calc(#{$spv--large} - 1px);
       }
     }
 
@@ -122,6 +123,11 @@
         left: $sph--x-large;
         right: $sph--x-large;
       }
+    }
+
+    /* Start the title 16px from the top, without the heading's baseline nudge */
+    .p-modal__title {
+      padding-top: 0;
     }
 
     .grid-row {
