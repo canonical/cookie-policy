@@ -10,6 +10,7 @@
 
 **Updated** Cookie banner and preferences modal
 - Updates the design, and the English, Chinese and Japanese copy.
+- "Accept all" in the preferences modal turns every switch on before the modal closes, unless the user prefers reduced motion.
 
 **Fix** Saved preferences
 - Keeps every selected group when a user accepts more than one, instead of only the last.

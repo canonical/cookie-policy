@@ -11,6 +11,9 @@ import { controlsContent } from "./content.js";
 import { postUpdatedPreferences } from "./api.js";
 import { serializePreferences } from "./preferences.js";
 
+// Matches the "slow" transition on Vanilla's p-switch
+const SWITCH_TRANSITION_MS = 500;
+
 export class Manager {
   constructor(container, destroyComponent) {
     this.container = container;
@@ -67,12 +70,32 @@ export class Manager {
     button.style.display = allChecked ? "none" : "inline-block";
   }
 
+  /**
+   * Turns on every switch that's off, so visitors see what "Accept all" chose.
+   * @returns {Promise} - Resolves once the switches have finished sliding.
+   */
+  switchAllOn() {
+    const turnedOn = this.controlsStore.filter((control) => control.switchOn());
+    const reduceMotion = window.matchMedia?.(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+    if (!turnedOn.length || reduceMotion) return Promise.resolve();
+
+    // Stop visitors turning a switch back off while it slides
+    this.container.querySelector(".controls")?.setAttribute("inert", "");
+    return new Promise((resolve) =>
+      setTimeout(resolve, SWITCH_TRANSITION_MS)
+    );
+  }
+
   initaliseListeners() {
     this.container
       .querySelector(".js-close")
       .addEventListener("click", () => {
-        disableButtons(this.container);
-        handleClose("all", this.destroyComponent)();
+        // Only the actions, so the switches don't fade while they slide
+        disableButtons(this.container.querySelector(".cookie-manager-buttons"));
+        const switched = this.switchAllOn();
+        handleClose("all", () => switched.then(this.destroyComponent))();
       });
     
     // Setup all accordions on the page

@@ -21,11 +21,13 @@ const createContainer = (selectors) => {
   const buttons = Object.fromEntries(
     selectors.map((selector) => [selector, createButton()])
   );
-  return {
+  const container = {
     buttons,
-    querySelector: (selector) => buttons[selector],
+    querySelector: (selector) =>
+      selector === ".cookie-manager-buttons" ? container : buttons[selector],
     querySelectorAll: () => Object.values(buttons),
   };
+  return container;
 };
 
 // Holds each save request open until finishSaves() is called
@@ -128,4 +130,41 @@ test("modal ignores other choices while saving all", async () => {
   assert.deepEqual(page.accepted, ["all"]);
   assert.deepEqual(page.consent.map((c) => c.ad_storage), ["granted"]);
   assert.equal(closed, 1);
+});
+
+// A modal with one switch already on and two still off
+const setupModalWithSwitches = (reduceMotion) => {
+  const page = setupPage();
+  window.matchMedia = () => ({ matches: reduceMotion });
+  const container = createContainer([".js-close", ".js-save-preferences"]);
+  let closed = 0;
+  const manager = new Manager(container, () => closed++);
+  const switches = [true, false, false].map((checked) => ({ checked }));
+  manager.controlsStore = switches.map((element) =>
+    Object.assign(Object.create(Control.prototype), { element })
+  );
+  manager.initaliseListeners();
+  return { page, container, switches, closed: () => closed };
+};
+
+test("modal turns all switches on before closing after accept all", async () => {
+  const { page, container, switches, closed } = setupModalWithSwitches(false);
+
+  container.buttons[".js-close"].click();
+  assert.deepEqual(switches.map((s) => s.checked), [true, true, true]);
+  await page.finishSaves();
+  assert.deepEqual(page.accepted, ["all"]);
+  assert.equal(closed(), 0);
+
+  await new Promise((resolve) => setTimeout(resolve, 550));
+  assert.equal(closed(), 1);
+});
+
+test("modal closes straight after saving when motion is reduced", async () => {
+  const { page, container, switches, closed } = setupModalWithSwitches(true);
+
+  container.buttons[".js-close"].click();
+  assert.deepEqual(switches.map((s) => s.checked), [true, true, true]);
+  await page.finishSaves();
+  assert.equal(closed(), 1);
 });
