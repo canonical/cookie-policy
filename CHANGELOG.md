@@ -1,3 +1,27 @@
+### 5.0.0 [30-11-2026]
+**Breaking** Cookie preferences
+- `_cookies_accepted` can now be `advertising`, or a combination of groups joined with `.`, such as `performance.advertising`. Sites that compare it with a single value must be updated. See [Cookie groups](README.md#cookie-groups).
+- `ad_storage`, `ad_user_data` and `ad_personalization` now require Advertising consent instead of Performance. Users who previously saved `performance` are not asked again, and it no longer grants these permissions. `all` still grants everything.
+- If using shared cookies, the cookie service must accept the new values, and all sites that share the cookie must be upgraded together.
+
+**Added** Advertising cookies
+- Adds an Advertising group in English, Chinese and Japanese.
+- Adds an "Accept essential cookies only" button to the banner.
+
+**Updated** Cookie banner and preferences modal
+- Updates the design, and the English, Chinese and Japanese copy.
+- "Accept all" in the preferences modal turns every switch on before the modal closes, unless the user prefers reduced motion.
+
+**Fix** Saved preferences
+- Keeps every selected group when a user accepts more than one, instead of only the last.
+- Prevents another choice in the banner, or after "Accept all" in the modal, while a choice is being saved.
+
+**Fix** Accessibility
+- Names each preference switch after its group for screen readers.
+
+**Fix** Cookie banner container
+- Hides the empty dialog wrapper, which appeared as a small box on the page.
+
 ### 4.0.0 [29-10-2026]
 **Breaking** Styles for cookie-policy
 - The package no longer ships `@font-face` rules for the Ubuntu font. The host page must load the font itself, otherwise the banner falls back to a system font. See [Fonts](README.md#fonts) for how to load it.

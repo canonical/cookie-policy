@@ -1,13 +1,18 @@
 import {
   setCookie,
   getContent,
-  setGoogleConsentFromControls,
+  setGoogleConsentPreferences,
   setupAccordion,
+  disableButtons,
   handleClose,
 } from "./utils.js";
 import { Control } from "./control.js";
 import { controlsContent } from "./content.js";
 import { postUpdatedPreferences } from "./api.js";
+import { serializePreferences } from "./preferences.js";
+
+// Matches the "slow" transition on Vanilla's p-switch
+const SWITCH_TRANSITION_MS = 500;
 
 export class Manager {
   constructor(container, destroyComponent) {
@@ -25,17 +30,16 @@ export class Manager {
             <h2 class="p-modal__title p-heading--4" id="cookie-policy-title">${managerContent.title}</h2>
           </header>
           <div id="cookie-policy-content">
-            <p>${managerContent.body1}</p>
-            <p>${managerContent.body2}</p>
-            ${managerContent.body3 ? `<p>${managerContent.body3}</p>` : ''}
+            <p class="cookie-manager-text u-no-max-width">${managerContent.body1}</p>
+            <p class="cookie-manager-text u-no-max-width">${managerContent.body2}</p>
             <aside class="p-accordion">
               <ul class="p-accordion__list controls">
               </ul>
             </aside>
-            <p class="u-no-margin--bottom u-float-right">
+            <div class="cookie-manager-buttons">
               <button class="p-button--positive js-close" id="cookie-policy-button-accept-all">${managerContent.acceptAll}</button>
               <button class="p-button js-save-preferences">${managerContent.SavePreferences}</button>
-            </p>
+            </div>
           </div>
         </section>
       </div>`;
@@ -66,11 +70,32 @@ export class Manager {
     button.style.display = allChecked ? "none" : "inline-block";
   }
 
+  /**
+   * Turns on every switch that's off, so visitors see what "Accept all" chose.
+   * @returns {Promise} - Resolves once the switches have finished sliding.
+   */
+  switchAllOn() {
+    const turnedOn = this.controlsStore.filter((control) => control.switchOn());
+    const reduceMotion = window.matchMedia?.(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+    if (!turnedOn.length || reduceMotion) return Promise.resolve();
+
+    // Stop visitors turning a switch back off while it slides
+    this.container.querySelector(".controls")?.setAttribute("inert", "");
+    return new Promise((resolve) =>
+      setTimeout(resolve, SWITCH_TRANSITION_MS)
+    );
+  }
+
   initaliseListeners() {
     this.container
       .querySelector(".js-close")
       .addEventListener("click", () => {
-        handleClose("all", this.destroyComponent)();
+        // Only the actions, so the switches don't fade while they slide
+        disableButtons(this.container.querySelector(".cookie-manager-buttons"));
+        const switched = this.switchAllOn();
+        handleClose("all", () => switched.then(this.destroyComponent))();
       });
     
     // Setup all accordions on the page
@@ -87,22 +112,12 @@ export class Manager {
   }
 
   async savePreferences() {
-    const checkedControls = this.controlsStore.filter((control) =>
-      control.isChecked()
+    const preference = serializePreferences(
+      this.controlsStore
+        .filter((control) => control.isChecked())
+        .map((control) => control.getId())
     );
-    // "essential" is the default value for only essential cookies
-    if (this.controlsStore.length - 1 === checkedControls.length) {
-      setCookie("_cookies_accepted=", "all");
-    } else if (checkedControls.length === 0) {
-      setCookie("_cookies_accepted=", "essential");
-    } else {
-      this.controlsStore.forEach((control) => {
-        if (control.isChecked()) {
-          // Note: this overwrites the previous cookie
-          setCookie("_cookies_accepted=", control.getId());
-        }
-      });
-    }
+    setCookie("_cookies_accepted=", preference);
 
     try {
       const data = await postUpdatedPreferences();
@@ -112,6 +127,6 @@ export class Manager {
       console.error("Error saving preferences:", error);
     }
 
-    setGoogleConsentFromControls(this.controlsStore);
+    setGoogleConsentPreferences(preference);
   }
 }

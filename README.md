@@ -111,7 +111,7 @@ If `initWithCookieService = false` or is not passed, the cookie policy will only
 
 The shared cookie service logic sets the following additional cookies:
 
-- `_cookies_accepted: all|performance|functional|essential|unset`: The preference selected by the user.
+- `_cookies_accepted: all|functionality|performance|advertising|essential|unset`, or a combination such as `performance.advertising`: The preferences selected by the user. See [Cookie groups](#cookie-groups).
 - `_cookies_freshness_ts: <timestamp>`: This is used to ensure the cookie that has been set is fresh by 1 day. If it is not, it will query the central service for the most up to date cookie.
 - `_cookies_set_offline: true | null`: This flag is set if a cookie preference was set while the cookie serivce was unavailable. Next time the service is up the cookie preferences will be synced and the flag removed.
 
@@ -136,8 +136,27 @@ Essential cookies are always allowed, unless the user turns them off in their br
 | --- | --- | --- |
 | all | All cookies accepted by the user. Currently used by the existing widget | Previous value was `true`. Using the same cookie. |
 | essential | Essential cookies accepted. | This is used to hide the notification instead of not setting the cookie |
-| performance | Performance cookies accepted. | - |
 | functionality | Functionality cookies accepted. | - |
+| performance | Performance cookies accepted. | From version 5.0.0 this no longer includes advertising. |
+| advertising | Advertising cookies accepted. | Added in version 5.0.0. |
+
+If a user accepts two optional groups, their values are joined with `.` in the order above: `functionality.performance`, `functionality.advertising` or `performance.advertising`. If they accept all three, the value is `all`.
+
+Don't compare the cookie with a single group name, because that misses combinations. Check for a group like this:
+
+```javascript
+const hasPerformance =
+  value === "all" || value.split(".").includes("performance");
+```
+
+Each group grants these [Google consent](https://developers.google.com/tag-platform/security/guides/consent) types:
+
+| Group | Consent types |
+| --- | --- |
+| essential (always granted once a preference is saved) | `security_storage` |
+| functionality | `functionality_storage`, `personalization_storage` |
+| performance | `analytics_storage` |
+| advertising | `ad_storage`, `ad_user_data`, `ad_personalization` |
 
 ### APIs - /_cookies/set-preferences
 
