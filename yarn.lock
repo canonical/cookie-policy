@@ -3038,10 +3038,10 @@ validate-npm-package-license@^3.0.1:
     spdx-correct "^3.0.0"
     spdx-expression-parse "^3.0.0"
 
-vanilla-framework@4.34.2:
-  version "4.34.2"
-  resolved "https://registry.npmjs.org/vanilla-framework/-/vanilla-framework-4.34.2.tgz"
-  integrity sha512-ANJELjsE/mzYCqc4cMfVAfp4HtzmVX8GexDTBHak7VjIflKP5EQUupg0cOyNhjkEQjGfZJzXttj0xGcHTpld9A==
+vanilla-framework@4.62.4:
+  version "4.62.4"
+  resolved "https://registry.yarnpkg.com/vanilla-framework/-/vanilla-framework-4.62.4.tgz#a5a6181fab1ff7a728b93ee8bb38c5e590a70da9"
+  integrity sha512-1pRab6d+qc+1UOUGaEQ+OZ9dYhKJjj4qLlwj1d26kZtO/najyK1qqqGer68Vf3JnVwLD94AX/sjz8jcqvikjCw==
 
 which@^1.3.1:
   version "1.3.1"
