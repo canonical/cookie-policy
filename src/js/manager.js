@@ -9,7 +9,11 @@ import {
 import { Control } from "./control.js";
 import { controlsContent } from "./content.js";
 import { postUpdatedPreferences } from "./api.js";
-import { serializePreferences } from "./preferences.js";
+import {
+  serializePreferences,
+  CATEGORY_REQUIRES,
+  categoriesRequiring,
+} from "./preferences.js";
 
 // Matches the "slow" transition on Vanilla's p-switch
 const SWITCH_TRANSITION_MS = 500;
@@ -52,7 +56,10 @@ export class Manager {
     const controlsContainer = this.container.querySelector(".controls");
     controlsContent.forEach((controlDetails) => {
       const control = new Control(
-        { ...controlDetails, onChange: () => this.updateAcceptButton() },
+        {
+          ...controlDetails,
+          onChange: () => this.onSwitchChange(controlDetails.id),
+        },
         controlsContainer,
         language
       );
@@ -60,6 +67,24 @@ export class Manager {
     });
     this.updateAcceptButton();
     this.initaliseListeners();
+  }
+
+  /**
+   * Keeps the switches consistent with the categories each one requires.
+   * Turning a switch on turns on what it requires, and turning one off turns
+   * off whatever requires it.
+   * @param {string} id - The ID of the switch the visitor changed.
+   */
+  onSwitchChange(id) {
+    const changed = this.controlsStore.find((control) => control.getId() === id);
+    const linked = changed.isChecked()
+      ? CATEGORY_REQUIRES[id] || []
+      : categoriesRequiring(id);
+
+    this.controlsStore
+      .filter((control) => linked.includes(control.getId()))
+      .forEach((control) => control.setChecked(changed.isChecked()));
+    this.updateAcceptButton();
   }
 
   updateAcceptButton() {
@@ -75,7 +100,7 @@ export class Manager {
    * @returns {Promise} - Resolves once the switches have finished sliding.
    */
   switchAllOn() {
-    const turnedOn = this.controlsStore.filter((control) => control.switchOn());
+    const turnedOn = this.controlsStore.filter((control) => control.setChecked(true));
     const reduceMotion = window.matchMedia?.(
       "(prefers-reduced-motion: reduce)"
     ).matches;

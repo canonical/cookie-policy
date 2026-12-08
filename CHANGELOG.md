@@ -1,11 +1,12 @@
 ### 5.0.0 [30-11-2026]
 **Breaking** Cookie preferences
-- `_cookies_accepted` can now be `advertising`, or a combination of groups joined with `.`, such as `performance.advertising`. Sites that compare it with a single value must be updated. See [Cookie groups](README.md#cookie-groups).
+- `_cookies_accepted` can now be `functionality.performance`, when a user accepts both. Sites that compare it with a single value must be updated. See [Cookie groups](README.md#cookie-groups).
 - `ad_storage`, `ad_user_data` and `ad_personalization` now require Advertising consent instead of Performance. Users who previously saved `performance` are not asked again, and it no longer grants these permissions. `all` still grants everything.
 - If using shared cookies, the cookie service must accept the new values, and all sites that share the cookie must be upgraded together.
 
 **Added** Advertising cookies
 - Adds an Advertising group in English, Chinese and Japanese.
+- Advertising requires Functionality and Performance. Turning it on turns them on, and turning either off turns it off, so accepting Advertising saves `all`.
 - Adds an "Accept essential cookies only" button to the banner.
 
 **Updated** Cookie banner and preferences modal

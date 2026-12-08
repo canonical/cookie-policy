@@ -111,7 +111,7 @@ If `initWithCookieService = false` or is not passed, the cookie policy will only
 
 The shared cookie service logic sets the following additional cookies:
 
-- `_cookies_accepted: all|functionality|performance|advertising|essential|unset`, or a combination such as `performance.advertising`: The preferences selected by the user. See [Cookie groups](#cookie-groups).
+- `_cookies_accepted: all|functionality|performance|functionality.performance|essential|unset`: The preferences selected by the user. See [Cookie groups](#cookie-groups).
 - `_cookies_freshness_ts: <timestamp>`: This is used to ensure the cookie that has been set is fresh by 1 day. If it is not, it will query the central service for the most up to date cookie.
 - `_cookies_set_offline: true | null`: This flag is set if a cookie preference was set while the cookie serivce was unavailable. Next time the service is up the cookie preferences will be synced and the flag removed.
 
@@ -138,9 +138,11 @@ Essential cookies are always allowed, unless the user turns them off in their br
 | essential | Essential cookies accepted. | This is used to hide the notification instead of not setting the cookie |
 | functionality | Functionality cookies accepted. | - |
 | performance | Performance cookies accepted. | From version 5.0.0 this no longer includes advertising. |
-| advertising | Advertising cookies accepted. | Added in version 5.0.0. |
+| advertising | Advertising cookies accepted. | Added in version 5.0.0. Requires functionality and performance, so it's saved as `all`. |
 
-If a user accepts two optional groups, their values are joined with `.` in the order above: `functionality.performance`, `functionality.advertising` or `performance.advertising`. If they accept all three, the value is `all`.
+If a user accepts functionality and performance only, the value is `functionality.performance`. If they accept all three, the value is `all`.
+
+Advertising can't be tracked without the site activity that functionality and performance record, so it requires both. In the preferences modal, turning advertising on turns them on, and turning either of them off turns advertising off. A saved value that includes `advertising` also grants functionality and performance.
 
 Don't compare the cookie with a single group name, because that misses combinations. Check for a group like this:
 

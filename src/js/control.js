@@ -61,10 +61,10 @@ export class Control {
     return this.element ? this.element.checked : false;
   }
 
-  // Returns whether the switch was off, so the caller knows it will animate
-  switchOn() {
-    if (!this.element || this.element.checked) return false;
-    this.element.checked = true;
+  // Returns whether the switch changed, so the caller knows it will animate
+  setChecked(checked) {
+    if (!this.element || this.element.checked === checked) return false;
+    this.element.checked = checked;
     return true;
   }
 

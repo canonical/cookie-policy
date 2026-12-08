@@ -7,7 +7,8 @@ test("only Performance consent sends a pageview", () => {
     ["all", 1],
     ["performance", 1],
     ["performance.advertising", 1],
-    ["advertising", 0],
+    // Advertising requires Performance
+    ["advertising", 1],
     ["essential", 0],
     [true, 0],
     [1700000000.5, 0],

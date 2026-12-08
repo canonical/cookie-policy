@@ -168,3 +168,53 @@ test("modal closes straight after saving when motion is reduced", async () => {
   await page.finishSaves();
   assert.equal(closed(), 1);
 });
+
+// A modal whose switches are all off, with the given category IDs
+const setupLinkedSwitches = () => {
+  setupPage();
+  const container = createContainer([".js-close", ".js-save-preferences"]);
+  container.buttons[".js-close"].style = {};
+  const manager = new Manager(container, () => {});
+  manager.controlsStore = ["functionality", "performance", "advertising"].map(
+    (id) =>
+      Object.assign(Object.create(Control.prototype), {
+        id,
+        element: { checked: false },
+      })
+  );
+  const flip = (id, checked) => {
+    manager.controlsStore.find((c) => c.getId() === id).element.checked = checked;
+    manager.onSwitchChange(id);
+  };
+  const states = () => manager.controlsStore.map((c) => c.isChecked());
+  return { flip, states };
+};
+
+test("turning advertising on turns on functionality and performance", () => {
+  const { flip, states } = setupLinkedSwitches();
+  flip("advertising", true);
+  assert.deepEqual(states(), [true, true, true]);
+});
+
+test("turning off a category advertising requires turns advertising off", () => {
+  for (const [id, expected] of [
+    ["performance", [true, false, false]],
+    ["functionality", [false, true, false]],
+  ]) {
+    const { flip, states } = setupLinkedSwitches();
+    flip("advertising", true);
+    flip(id, false);
+    assert.deepEqual(states(), expected);
+  }
+});
+
+test("functionality and performance can still be chosen without advertising", () => {
+  const { flip, states } = setupLinkedSwitches();
+  flip("performance", true);
+  assert.deepEqual(states(), [false, true, false]);
+  flip("functionality", true);
+  assert.deepEqual(states(), [true, true, false]);
+  flip("advertising", true);
+  flip("advertising", false);
+  assert.deepEqual(states(), [true, true, false]);
+});
