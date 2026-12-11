@@ -4,3 +4,6 @@ gulpfile.js
 .eslintrc
 .sass-lint.yml
 .prettierignore
+docs
+tests
+figma-images
