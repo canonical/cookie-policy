@@ -190,31 +190,35 @@ const setupLinkedSwitches = () => {
   return { flip, states };
 };
 
-test("turning advertising on turns on functionality and performance", () => {
-  const { flip, states } = setupLinkedSwitches();
-  flip("advertising", true);
-  assert.deepEqual(states(), [true, true, true]);
+test("turning a level on turns on the levels below it", () => {
+  for (const [id, expected] of [
+    ["functionality", [true, false, false]],
+    ["performance", [true, true, false]],
+    ["advertising", [true, true, true]],
+  ]) {
+    const { flip, states } = setupLinkedSwitches();
+    flip(id, true);
+    assert.deepEqual(states(), expected, id);
+  }
 });
 
-test("turning off a category advertising requires turns advertising off", () => {
+test("turning a level off turns off the levels above it", () => {
   for (const [id, expected] of [
+    ["advertising", [true, true, false]],
     ["performance", [true, false, false]],
-    ["functionality", [false, true, false]],
+    ["functionality", [false, false, false]],
   ]) {
     const { flip, states } = setupLinkedSwitches();
     flip("advertising", true);
     flip(id, false);
-    assert.deepEqual(states(), expected);
+    assert.deepEqual(states(), expected, id);
   }
 });
 
-test("functionality and performance can still be chosen without advertising", () => {
+test("turning a level back on leaves the levels above it off", () => {
   const { flip, states } = setupLinkedSwitches();
-  flip("performance", true);
-  assert.deepEqual(states(), [false, true, false]);
-  flip("functionality", true);
-  assert.deepEqual(states(), [true, true, false]);
   flip("advertising", true);
-  flip("advertising", false);
+  flip("functionality", false);
+  flip("performance", true);
   assert.deepEqual(states(), [true, true, false]);
 });

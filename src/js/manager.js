@@ -9,11 +9,7 @@ import {
 import { Control } from "./control.js";
 import { controlsContent } from "./content.js";
 import { postUpdatedPreferences } from "./api.js";
-import {
-  serializePreferences,
-  CATEGORY_REQUIRES,
-  categoriesRequiring,
-} from "./preferences.js";
+import { serializePreferences, levelOf } from "./preferences.js";
 
 // Matches the "slow" transition on Vanilla's p-switch
 const SWITCH_TRANSITION_MS = 500;
@@ -70,20 +66,22 @@ export class Manager {
   }
 
   /**
-   * Keeps the switches consistent with the categories each one requires.
-   * Turning a switch on turns on what it requires, and turning one off turns
-   * off whatever requires it.
+   * Keeps the switches in step with the levels. Turning a switch on turns on
+   * the levels below it, and turning one off turns off the levels above it.
    * @param {string} id - The ID of the switch the visitor changed.
    */
   onSwitchChange(id) {
-    const changed = this.controlsStore.find((control) => control.getId() === id);
-    const linked = changed.isChecked()
-      ? CATEGORY_REQUIRES[id] || []
-      : categoriesRequiring(id);
+    const level = levelOf(id);
+    const checked = this.controlsStore
+      .find((control) => control.getId() === id)
+      .isChecked();
 
-    this.controlsStore
-      .filter((control) => linked.includes(control.getId()))
-      .forEach((control) => control.setChecked(changed.isChecked()));
+    this.controlsStore.forEach((control) => {
+      const other = levelOf(control.getId());
+      if (other !== -1 && (checked ? other < level : other > level)) {
+        control.setChecked(checked);
+      }
+    });
     this.updateAcceptButton();
   }
 

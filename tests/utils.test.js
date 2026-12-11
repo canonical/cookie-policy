@@ -6,9 +6,7 @@ test("only Performance consent sends a pageview", () => {
   for (const [value, count] of [
     ["all", 1],
     ["performance", 1],
-    ["performance.advertising", 1],
-    // Advertising requires Performance
-    ["advertising", 1],
+    ["functionality", 0],
     ["essential", 0],
     [true, 0],
     [1700000000.5, 0],

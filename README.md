@@ -111,7 +111,7 @@ If `initWithCookieService = false` or is not passed, the cookie policy will only
 
 The shared cookie service logic sets the following additional cookies:
 
-- `_cookies_accepted: all|functionality|performance|functionality.performance|essential|unset`: The preferences selected by the user. See [Cookie groups](#cookie-groups).
+- `_cookies_accepted: all|performance|functionality|essential|unset`: The preference selected by the user. See [Cookie groups](#cookie-groups).
 - `_cookies_freshness_ts: <timestamp>`: This is used to ensure the cookie that has been set is fresh by 1 day. If it is not, it will query the central service for the most up to date cookie.
 - `_cookies_set_offline: true | null`: This flag is set if a cookie preference was set while the cookie serivce was unavailable. Next time the service is up the cookie preferences will be synced and the flag removed.
 
@@ -131,25 +131,16 @@ cookiePolicy();
 
 ### Cookie groups
 
-Essential cookies are always allowed, unless the user turns them off in their browser. Otherwise, there will be a series of values the `_cookies_accepted` cookie can contain :
-| Cookie value | Description | Note |
+The groups are levels, and each level includes the ones below it: advertising > performance > functionality > essential. Performance can't be measured without functionality, and ads can't be tracked without the site activity that performance records. The `_cookies_accepted` cookie holds the highest level the user accepted:
+
+| Cookie value | Groups accepted | Note |
 | --- | --- | --- |
-| all | All cookies accepted by the user. Currently used by the existing widget | Previous value was `true`. Using the same cookie. |
-| essential | Essential cookies accepted. | This is used to hide the notification instead of not setting the cookie |
-| functionality | Functionality cookies accepted. | - |
-| performance | Performance cookies accepted. | From version 5.0.0 this no longer includes advertising. |
-| advertising | Advertising cookies accepted. | Added in version 5.0.0. Requires functionality and performance, so it's saved as `all`. |
+| essential | Essential only | This is used to hide the notification instead of not setting the cookie |
+| functionality | Essential and functionality | - |
+| performance | Essential, functionality and performance | From version 5.0.0 this includes functionality, and no longer includes advertising. |
+| all | Every group, including advertising | Previous value was `true`. Using the same cookie. |
 
-If a user accepts functionality and performance only, the value is `functionality.performance`. If they accept all three, the value is `all`.
-
-Advertising can't be tracked without the site activity that functionality and performance record, so it requires both. In the preferences modal, turning advertising on turns them on, and turning either of them off turns advertising off. A saved value that includes `advertising` also grants functionality and performance.
-
-Don't compare the cookie with a single group name, because that misses combinations. Check for a group like this:
-
-```javascript
-const hasPerformance =
-  value === "all" || value.split(".").includes("performance");
-```
+In the preferences modal, turning a group on turns on the groups below it, and turning one off turns off the groups above it.
 
 Each group grants these [Google consent](https://developers.google.com/tag-platform/security/guides/consent) types:
 

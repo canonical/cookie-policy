@@ -1,12 +1,12 @@
 ### 5.0.0 [30-11-2026]
 **Breaking** Cookie preferences
-- `_cookies_accepted` can now be `functionality.performance`, when a user accepts both. Sites that compare it with a single value must be updated. See [Cookie groups](README.md#cookie-groups).
-- `ad_storage`, `ad_user_data` and `ad_personalization` now require Advertising consent instead of Performance. Users who previously saved `performance` are not asked again, and it no longer grants these permissions. `all` still grants everything.
-- If using shared cookies, the cookie service must accept the new values, and all sites that share the cookie must be upgraded together.
+- The groups are now levels, and each level includes the ones below it: Advertising > Performance > Functionality > Essential. `_cookies_accepted` keeps the same values and holds the highest level accepted. See [Cookie groups](README.md#cookie-groups).
+- `performance` now also grants Functionality. Users who previously saved `performance` are not asked again.
+- `ad_storage`, `ad_user_data` and `ad_personalization` now require Advertising consent instead of Performance, so `performance` no longer grants them. Advertising is saved as `all`, which still grants everything.
 
 **Added** Advertising cookies
 - Adds an Advertising group in English, Chinese and Japanese.
-- Advertising requires Functionality and Performance. Turning it on turns them on, and turning either off turns it off, so accepting Advertising saves `all`.
+- Turning a group on in the preferences modal turns on the groups below it, and turning one off turns off the groups above it.
 - Adds an "Accept essential cookies only" button to the banner.
 
 **Updated** Cookie banner and preferences modal
@@ -14,7 +14,6 @@
 - "Accept all" in the preferences modal turns every switch on before the modal closes, unless the user prefers reduced motion.
 
 **Fix** Saved preferences
-- Keeps every selected group when a user accepts more than one, instead of only the last.
 - Prevents another choice in the banner, or after "Accept all" in the modal, while a choice is being saved.
 
 **Fix** Accessibility

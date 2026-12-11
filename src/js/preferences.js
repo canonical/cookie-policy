@@ -15,63 +15,40 @@ const CATEGORY_CONSENT = {
   advertising: ["ad_storage", "ad_user_data", "ad_personalization"],
 };
 
-// Categories that only work alongside others: ads can't be tracked without
-// the site activity that Functionality and Performance record
-export const CATEGORY_REQUIRES = {
-  advertising: ["functionality", "performance"],
-};
-
-const SEPARATOR = ".";
-
+// The optional categories are levels, lowest first, and each one includes the
+// levels below it: Performance needs Functionality, and ads can't be tracked
+// without the site activity that Performance records
 export const OPTIONAL_CATEGORIES = Object.keys(CATEGORY_CONSENT);
 
 /**
- * Adds every category that the given categories require.
- * @param {string[]} ids - Category IDs.
- * @returns {string[]} - The IDs plus the categories they require.
- */
-export const withRequiredCategories = (ids) => [
-  ...ids,
-  ...ids.flatMap((id) => CATEGORY_REQUIRES[id] || []),
-];
-
-/**
- * Lists the categories that require the given category.
+ * Gives a category's level.
  * @param {string} id - A category ID.
- * @returns {string[]} - The IDs of the categories that require it.
+ * @returns {number} - Its position in OPTIONAL_CATEGORIES, or -1 for essential.
  */
-export const categoriesRequiring = (id) =>
-  Object.keys(CATEGORY_REQUIRES).filter((other) =>
-    CATEGORY_REQUIRES[other].includes(id)
-  );
+export const levelOf = (id) => OPTIONAL_CATEGORIES.indexOf(id);
 
 /**
  * Reads the optional categories accepted in a `_cookies_accepted` value.
- * Categories that another accepted category requires are included too.
- * @param {*} value - The cookie value (e.g., "all" or "functionality.performance").
- * @returns {string[]} - Known category IDs, in category order.
+ * @param {*} value - The cookie value: "essential", "all" or a category ID.
+ * @returns {string[]} - The accepted category IDs, lowest level first.
  */
 export const parsePreferences = (value) => {
-  if (typeof value !== "string") return [];
-  if (value === "all") return [...OPTIONAL_CATEGORIES];
-
-  const ids = withRequiredCategories(value.split(SEPARATOR));
-  return OPTIONAL_CATEGORIES.filter((id) => ids.includes(id));
+  const level = value === "all" ? OPTIONAL_CATEGORIES.length - 1 : levelOf(value);
+  return OPTIONAL_CATEGORIES.slice(0, level + 1);
 };
 
 /**
  * Builds the `_cookies_accepted` value for the accepted optional categories.
- * Categories that another accepted category requires are included too.
+ * The highest level accepted decides it, as it includes the levels below.
  * @param {string[]} ids - The accepted category IDs, in any order.
- * @returns {string} - "essential", "all" or the category IDs joined with ".".
+ * @returns {string} - "essential", "functionality", "performance" or "all".
  */
 export const serializePreferences = (ids) => {
-  const required = withRequiredCategories(ids);
-  const accepted = OPTIONAL_CATEGORIES.filter((id) => required.includes(id));
+  const level = Math.max(-1, ...ids.map(levelOf));
 
-  if (accepted.length === 0) return "essential";
-  if (accepted.length === OPTIONAL_CATEGORIES.length) return "all";
-  return accepted.join(SEPARATOR);
+  if (level === -1) return "essential";
+  if (level === OPTIONAL_CATEGORIES.length - 1) return "all";
+  return OPTIONAL_CATEGORIES[level];
 };
 
 /**
